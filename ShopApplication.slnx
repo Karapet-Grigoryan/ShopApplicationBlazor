@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ShopApplication.BLL/ShopApplication.BLL.csproj" />
+  <Project Path="ShopApplication.DAL/ShopApplication.DAL.csproj" />
+  <Project Path="ShopApplication.PL/ShopApplication.PL.csproj" />
+</Solution>

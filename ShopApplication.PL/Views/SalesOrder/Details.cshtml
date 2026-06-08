@@ -1,0 +1,85 @@
+﻿@using ShopApplication.BLL.DTOs
+@model SalesOrderDto
+
+@{
+    ViewData["Title"] = $"Order {Model.OrderNbr}";
+    var details = ViewBag.Details as IReadOnlyList<SalesOrderDetailDto> ?? new List<SalesOrderDetailDto>();
+    var customerName = ViewBag.CustomerName as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Order @Model.OrderNbr</h2>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Order Info</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-2">Order Nbr</dt>
+            <dd class="col-sm-4">@Model.OrderNbr</dd>
+
+            <dt class="col-sm-2">Address</dt>
+            <dd class="col-sm-4">@Model.Address</dd>
+
+            <dt class="col-sm-2">Customer Code</dt>
+            <dd class="col-sm-4">@Model.CustomerCode</dd>
+
+            <dt class="col-sm-2">Customer Name</dt>
+            <dd class="col-sm-4">@customerName</dd>
+
+            <dt class="col-sm-2">Date</dt>
+            <dd class="col-sm-4">@Model.OrderDate.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-2">Subtotal:</dt>
+            <dd class="col-sm-4">@details.Sum(d => d.Amount).ToString("C")</dd>
+
+            <dt class="col-sm-2">Tax Total Amount:</dt>
+            <dd class="col-sm-4">@details.Sum(d => d.TaxAmount).ToString("C")</dd>
+                
+            <dt class="col-sm-2">Total Amount:</dt>
+            <dd class="col-sm-4">@((details.Sum(d => d.Amount) + @details.Sum(d => d.TaxAmount)).ToString("C"))</dd>
+        </dl>
+    </div>
+</div>
+
+@* <h5>Order Lines</h5> *@
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Item Code</th>
+            <th>Description</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Amount</th>
+            <th>Rate</th>
+            <th>Tax</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!details.Any())
+        {
+            <tr>
+                <td colspan="5" class="text-center text-muted">No lines found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var line in details)
+            {
+                <tr>
+                    <td>@line.ItemCode</td>
+                    <td>@line.Description</td>
+                    <td>@line.Quantity</td>
+                    <td>@line.Price.ToString("C")</td>
+                    <td>@line.Amount.ToString("C")</td>
+                   @*  <td>@((line.TaxRate / 100).ToString("P0"))</td> *@
+                    <td>@line.TaxRate.ToString("0.##")%</td>
+                    <td>@line.TaxAmount.ToString("C")</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+

@@ -1,0 +1,377 @@
+﻿<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Order Lines</span>
+
+        <button type="button" class="btn btn-sm btn-primary" @onclick="AddLine">
+            + Add Line
+        </button>
+    </div>
+    @* Order Lines Table *@
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th style="width:110px">Quantity</th>
+                    <th style="width:130px">Price</th>
+                    <th style="width:130px">Amount</th>
+                    <th style="width:70px">Taxable</th>
+                    <th style="width:50px"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (var i = 0; i < Lines.Count; i++)
+                {
+                    var line = Lines[i];
+
+                    <tr @key="line">
+                        <td>
+                            <InputSelect class="form-select"
+                                         TValue="string"
+                                         Value="line.ItemCode"
+                                         ValueChanged="@(value => OnItemChanged(line, value))"
+                                         ValueExpression="@(() => line.ItemCode)">
+                                <option value="">-- Select Item --</option>
+
+                                @foreach (var item in Items)
+                                {
+                                    <option value="@item.ItemCode">
+                                        @item.ItemCode - (Stock: @item.Quantity)
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <input type="hidden" name="OrderLines[@i].ItemCode" value="@line.ItemCode" />
+                            <input type="hidden" name="OrderLines[@i].DetailId" value="@line.DetailId" />
+                            <input type="hidden" name="OrderLines[@i].OrderNbr" value="@Order.OrderNbr" />
+                        </td>
+
+                        <td>
+                            <input class="form-control" value="@line.Description" readonly />
+                            <input type="hidden" name="OrderLines[@i].Description" value="@line.Description" />
+                        </td>
+
+                        <td>
+                            <InputNumber TValue="int"
+                                         class="form-control"
+                                         min="1"
+                                         Value="line.Quantity"
+                                         ValueChanged="@(value => OnQuantityChanged(line, value))"
+                                         ValueExpression="@(() => line.Quantity)" />
+
+                            <input type="hidden" name="OrderLines[@i].Quantity" value="@line.Quantity" />
+                        </td>
+
+                        <td>
+                            <InputNumber TValue="decimal"
+                                         class="@GetPriceClass(line)"
+                                         min="@GetItemCost(line.ItemCode)"
+                                         step="0.01"
+                                         Value="line.Price"
+                                         ValueChanged="@(value => OnPriceChanged(line, value))"
+                                         ValueExpression="@(() => line.Price)" />
+
+                            <input type="hidden" name="OrderLines[@i].Price" value="@line.Price" />
+
+                            @if (IsPriceInvalid(line))
+                            {
+                                <div class="text-danger small">
+                                    Price must be greater than Cost. Cost: @GetItemCost(line.ItemCode)
+                                </div>
+                            }
+                        </td>
+
+                        <td>
+                            <input class="form-control" value="@GetAmount(line).ToString("C")" readonly />
+                            <input type="hidden" name="OrderLines[@i].Amount" value="@GetAmount(line)" />
+                        </td>
+
+                        <td>
+                            @(IsItemTaxable(line.ItemCode) ? "Yes" : "No")
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    @onclick="() => RemoveLine(line)">
+                                ✕
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+       @*  Tax Table *@
+        <div class="card mt-4">
+            <div class="card-header">
+                Tax Lines
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th>Item Code</th>
+                            <th>Description</th>
+                            <th style="width:80px">To Tax</th>
+                            <th style="width:130px">Amount</th>
+                            <th style="width:120px">Tax Rate %</th>
+                            <th style="width:130px">Tax Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var line in GetTaxLines())
+                        {
+                            var i = Lines.IndexOf(line);
+
+                            <tr @key="line">
+                                <td>@line.ItemCode</td>
+                                <td>@line.Description</td>
+
+                                <td class="text-center">
+                                    <InputCheckbox class="form-check-input"
+                                                   Value="line.Taxable"
+                                                   ValueChanged="@(value => OnToTaxChanged(line, value))"
+                                                   ValueExpression="@(() => line.Taxable)" />
+
+                                    <input type="hidden"
+                                           name="OrderLines[@i].Taxable"
+                                           value="@line.Taxable.ToString().ToLower()" />
+                                </td>
+
+                                <td>
+                                    <input class="form-control"
+                                           value="@GetAmount(line).ToString("C")"
+                                           readonly />
+                                </td>
+
+                                <td>
+                                    <InputNumber TValue="decimal"
+                                                 class="form-control"
+                                                 min="0"
+                                                 Value="line.TaxRate"
+                                                 ValueChanged="@(value => OnTaxRateChanged(line, value))"
+                                                 ValueExpression="@(() => line.TaxRate)" />
+
+                                    <input type="hidden"
+                                           name="OrderLines[@i].TaxRate"
+                                           value="@line.TaxRate" />
+                                </td>
+
+                                <td>
+                                    <input class="form-control"
+                                           value="@GetTaxAmount(line).ToString("C")"
+                                           readonly />
+
+                                    <input type="hidden"
+                                           name="OrderLines[@i].TaxAmount"
+                                           value="@GetTaxAmount(line)" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<SalesOrderDetailDto> Lines { get; set; } = [];
+
+    [Parameter]
+    public SalesOrderDto Order { get; set; } = new()
+    {
+        OrderNbr = string.Empty,
+        CustomerCode = string.Empty
+    };
+
+    [Parameter]
+    public List<ItemDto> Items { get; set; } = [];
+
+    //-----------------------------------Event-----------------------------------
+
+    // Add default Line
+    private void AddLine()
+    {
+        Lines.Add(new SalesOrderDetailDto
+        {
+            OrderNbr = Order.OrderNbr,
+            DetailId = 0,
+            ItemCode = "",
+            Description = "",
+            Quantity = 1,
+            Price = 0,
+            Amount = 0,
+            Taxable = false,
+            TaxRate = 0,
+            TaxAmount = 0
+        });
+    }
+
+    // Remove Line
+    private void RemoveLine(SalesOrderDetailDto line)
+    {
+        Lines.Remove(line);
+    }
+
+    // Recalc Line
+    private void RecalculateLine(SalesOrderDetailDto line)
+    {
+        line.Amount = GetAmount(line);
+        line.TaxAmount = GetTaxAmount(line);
+    }
+
+    // ItemSelect Changed
+    private void OnItemChanged(SalesOrderDetailDto line, string? itemCode)
+    {
+        var item = GetItem(itemCode);
+
+        line.ItemCode = item?.ItemCode ?? string.Empty;
+        line.Description = item?.Description ?? string.Empty;
+        line.Price = item?.Price ?? 0;
+        line.Taxable = item?.Taxable ?? false;
+
+        if (!line.Taxable)
+        {
+            line.TaxRate = 0;
+            line.TaxAmount = 0;
+        }
+
+        //line.Amount = GetAmount(line);
+        RecalculateLine(line);
+    }
+
+    
+    // Quantity Changed
+    private void OnQuantityChanged(SalesOrderDetailDto line, int quantity)
+    {
+        line.Quantity = Math.Max(1, quantity);
+        //line.Amount = GetAmount(line);
+        RecalculateLine(line);
+    }
+
+    // Price Changed
+    private void OnPriceChanged(SalesOrderDetailDto line, decimal price)
+    {
+        line.Price = Math.Max(0, price);
+        //line.Amount = GetAmount(line);
+        RecalculateLine(line);
+    }
+
+    //-----------------------------------Get-----------------------------------
+
+    // Get Amount Line
+    private decimal GetAmount(SalesOrderDetailDto line)
+    {
+        return line.Quantity * line.Price;
+    }
+
+    // Get Tax Amount
+    private decimal GetTaxAmount(SalesOrderDetailDto line)
+    {
+        if (!line.Taxable)
+        {
+            return 0;
+        }
+
+        return GetAmount(line) * line.TaxRate / 100;
+    }
+
+    // Get Subtotal
+    private decimal GetSubtotal()
+    {
+        return Lines.Sum(GetAmount);
+    }
+
+    // Get TaxTotal
+    private decimal GetTaxTotal()
+    {
+        return Lines.Sum(GetTaxAmount);
+    }
+
+    // Get Total
+    private decimal GetTotal()
+    {
+        return GetSubtotal() + GetTaxTotal();
+    }
+
+    // Get Item
+    private ItemDto? GetItem(string? itemCode)
+    {
+        if (string.IsNullOrWhiteSpace(itemCode))
+        {
+            return null;
+        }
+
+        return Items.FirstOrDefault(x => x.ItemCode == itemCode);
+    }
+
+    // Get Item Cost
+    private decimal GetItemCost(string? itemCode)
+    {
+        return GetItem(itemCode)?.Cost ?? 0;
+    }
+
+    // Is Item Taxable
+    private bool IsItemTaxable(string? itemCode)
+    {
+        return GetItem(itemCode)?.Taxable == true;
+    }
+
+    //-----------------------------------TaxTable-----------------------------------
+
+    // Get Tax Lines
+    private IEnumerable<SalesOrderDetailDto> GetTaxLines()
+    {
+        return Lines.Where(line => GetItem(line.ItemCode)?.Taxable == true);
+    }
+
+    // Taxable Checkbox Changed
+    private void OnToTaxChanged(SalesOrderDetailDto line, bool toTax)
+    {
+        line.Taxable = toTax;
+        RecalculateLine(line);
+    }
+
+    // Tax Rate Changed
+    private void OnTaxRateChanged(SalesOrderDetailDto line, decimal taxRate)
+    {
+        line.TaxRate = Math.Max(0, taxRate);
+        RecalculateLine(line);
+    }
+
+    //-----------------------------------Validation-----------------------------------
+
+    // Price Validation
+    private bool IsPriceInvalid(SalesOrderDetailDto line)
+    {
+        var item = GetItem(line.ItemCode);
+
+        if (item is null)
+        {
+            return false;
+        }
+
+        return line.Price <= item.Cost;
+    }
+
+    // Price Class Depending On The Price Validation
+    private string GetPriceClass(SalesOrderDetailDto line)
+    {
+        return IsPriceInvalid(line)
+            ? "form-control is-invalid"
+            : "form-control";
+    }
+
+    // Submit Button Validation
+    public bool HasValidationErrors()
+    {
+        return Lines.Count == 0 || Lines.Any(IsPriceInvalid);
+    }
+}

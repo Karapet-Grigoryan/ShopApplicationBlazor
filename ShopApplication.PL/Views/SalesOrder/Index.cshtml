@@ -1,0 +1,18 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model IReadOnlyList<SalesOrderDto>
+
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Sales Orders</h2>
+    <a asp-controller="SalesOrder" asp-action="Upsert" class="btn btn-primary">+ New Order</a>
+</div>
+
+<div id="OrderTable">
+
+    @await Html.PartialAsync("_OrdersTablePartial", Model)
+
+</div>

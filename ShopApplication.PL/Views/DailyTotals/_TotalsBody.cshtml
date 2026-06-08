@@ -1,0 +1,80 @@
+﻿@using ShopApplication.PL.Models
+@model DailyTotalsVm
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Subtotal</h5>
+                <p class="card-text fs-4 fw-bold">@Model.TotalAmount.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Tax Amount</h5>
+                <p class="card-text fs-4 fw-bold">@Model.TaxTotalAmount.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Amount</h5>
+                <p class="card-text fs-4 fw-bold">@((Model.TaxTotalAmount + Model.TotalAmount).ToString("C"))</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Most Sold Item</h5>
+                @if (Model.MostSold is not null)
+                {
+                    <p class="card-text">
+                        <span class="fw-bold">@Model.MostSold.ItemCode</span> — @Model.MostSold.Description
+                    </p>
+                    <p class="text-muted">Qty: @Model.MostSold.TotalQuantity</p>
+                }
+                else
+                {
+                    <p class="text-muted">No sales for this date.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Item Code</th>
+            <th>Description</th>
+            <th>Total Quantity</th>
+            <th>Total Amount</th>
+            <th>Tax Total Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Items.Any())
+        {
+            <tr>
+                <td colspan="4" class="text-center text-muted">No sales for this date.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ItemCode</td>
+                    <td>@item.Description</td>
+                    <td>@item.TotalQuantity</td>
+                    <td>@item.TotalAmount.ToString("C")</td>
+                    <td>@item.TaxTotalAmount.ToString("C")</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

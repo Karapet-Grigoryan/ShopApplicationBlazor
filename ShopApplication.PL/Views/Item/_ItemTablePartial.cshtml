@@ -1,0 +1,59 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model IReadOnlyList<ItemDto>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ItemCode</th>
+            <th>Description</th>
+            <th>ItemType</th>
+            <th>Cost</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Taxable</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">No items found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ItemCode</td>
+                    <td>@item.Description</td>
+                    <td>@item.ItemType</td>
+                    <td>@item.Cost.ToString("N2")</td>
+                    <td>@item.Price.ToString("N2")</td>
+                    <td>@item.Quantity</td>
+                    @if (@item.Taxable)
+                    {
+                        <td>Yes</td>
+                    }
+                    else
+                    {
+                        <td>No</td>
+                    }
+                    <td>
+                        <a asp-action="Update" asp-route-itemCode="@item.ItemCode" class="btn btn-sm btn-warning">Edit</a>
+                        <form asp-action="Delete" method="post" style="display:inline">
+                            <input type="hidden" name="itemCode" value="@item.ItemCode" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

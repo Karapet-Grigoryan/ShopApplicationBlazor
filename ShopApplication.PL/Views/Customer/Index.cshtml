@@ -1,0 +1,23 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model IReadOnlyList<CustomerDto>
+
+@{
+    ViewData["Title"] = "Customer";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Customers</h1>
+</div>
+
+<hr />
+
+<div class="d-flex justify-content-between mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Add Customer</a>
+</div>
+
+<div id="CustomerTable">
+
+    @await Html.PartialAsync("_CustomerTablePartial", Model)
+
+</div>

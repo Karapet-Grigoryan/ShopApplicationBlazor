@@ -1,0 +1,26 @@
+﻿@using ShopApplication.PL.Models
+@model DailyTotalsVm
+
+@{
+    ViewData["Title"] = "Daily Totals";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Daily Totals</h1>
+</div>
+
+<hr />
+
+
+<form asp-action="Index" method="get">
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <input asp-for="Date" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+@await Html.PartialAsync("_TotalsBody", Model)

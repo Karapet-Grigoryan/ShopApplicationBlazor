@@ -1,0 +1,71 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model IReadOnlyList<CustomerDto>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>CustomerCode</th>
+            <th>FirstName</th>
+            <th>LastName</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>DateOfBirth</th>
+            <th>Status</th>
+            <th>CreatedAt</th>
+            <th>UpdatedAt</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">No customer found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CustomerCode</td>
+                    <td>@item.FirstName</td>
+                    <td>@item.LastName</td>
+                    <td>@item.Email</td>
+                    <td>@item.Phone</td>
+                    <td>@item.DateOfBirth</td>
+                    <td>
+                        @switch (item.Status)
+                        {
+                            case CustomerStatus.Active:
+                                <span class="badge bg-success">Active</span>
+                                break;
+
+                            case CustomerStatus.Inactive:
+                                <span class="badge bg-warning">Inactive</span>
+                                break;
+
+                            case CustomerStatus.Suspended:
+                                <span class="badge bg-danger text-dark">Suspended</span>
+                                break;
+                        }
+                    </td>
+                    <td>@item.CreatedAt</td>
+                    <td>@item.UpdatedAt</td>
+                    <td>
+                        <a asp-action="Update" asp-route-customerCode="@item.CustomerCode" class="btn btn-sm btn-warning">Edit</a>
+                        <form asp-action="Delete" method="post" style="display:inline">
+                            <input type="hidden" name="customerCode" value="@item.CustomerCode" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

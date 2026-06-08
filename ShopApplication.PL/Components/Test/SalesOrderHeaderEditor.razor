@@ -1,0 +1,115 @@
+﻿<div class="card mb-4">
+    <div class="card-header">Order Info</div>
+
+    <div class="card-body row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Order Number</label>
+
+            <InputText class="form-control"
+                       Value="Order.OrderNbr"
+                       ValueChanged="OnOrderNbrChanged"
+                       ValueExpression="@(() => Order.OrderNbr)"
+                       readonly="@IsEdit" />
+
+            <input type="hidden" name="Order.OrderNbr" value="@Order.OrderNbr" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Customer</label>
+
+            <InputSelect TValue="string"
+                         class="form-select"
+                         Value="Order.CustomerCode"
+                         ValueChanged="OnCustomerChanged"
+                         ValueExpression="@(() => Order.CustomerCode)">
+                <option value="">-- Select Customer --</option>
+
+                @foreach (var customer in Customers)
+                {
+                    <option value="@customer.CustomerCode">
+                        @customer.CustomerCode — @customer.FirstName @customer.LastName
+                    </option>
+                }
+            </InputSelect>
+
+            <input type="hidden" name="Order.CustomerCode" value="@Order.CustomerCode" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Address</label>
+
+            <InputText class="form-control"
+                       Value="Order.Address"
+                       ValueChanged="OnAddressChanged"
+                       ValueExpression="@(() => Order.Address)" />
+
+            <input type="hidden" name="Order.Address" value="@Order.Address" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Order Status</label>
+
+            <InputSelect TValue="OrderStatus"
+                         class="form-select"
+                         @bind-Value="Order.OrderStatus">
+                <option value="Pending">Pending</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+            </InputSelect>
+
+            <input type="hidden" name="Order.OrderStatus" value="@Order.OrderStatus" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Payment Status</label>
+@*             <InputSelect TValue="PaymentStatus"
+                        class="form-select"
+                        Value="Order.PaymentStatus"
+                        ValueChanged="@(value => Order.PaymentStatus = value)"
+                        ValueExpression="@(() => Order.PaymentStatus)"> *@
+            <InputSelect TValue="PaymentStatus"
+                         class="form-select"
+                         @bind-Value="Order.PaymentStatus">
+                <option value="Unpaid">Unpaid</option>
+                <option value="Paid">Paid</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+            </InputSelect>
+
+            <input type="hidden" name="Order.PaymentStatus" value="@Order.PaymentStatus" />
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public SalesOrderDto Order { get; set; } = new()
+    {
+        OrderNbr = string.Empty,
+        CustomerCode = string.Empty
+    };
+
+    [Parameter]
+    public List<CustomerDto> Customers { get; set; } = [];
+
+    [Parameter]
+    public bool IsEdit { get; set; }
+
+    // Order Number Changed
+    private void OnOrderNbrChanged(string value)
+    {
+        Order.OrderNbr = value;
+    }
+
+    // Customer Changed
+    private void OnCustomerChanged(string value)
+    {
+        Order.CustomerCode = value;
+    }
+
+    // Address Changed
+    private void OnAddressChanged(string value)
+    {
+        Order.Address = value;
+    }
+}

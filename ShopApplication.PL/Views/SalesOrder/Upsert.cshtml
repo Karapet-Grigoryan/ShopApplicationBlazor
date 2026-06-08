@@ -1,0 +1,38 @@
+﻿@using ShopApplication.BLL.DTOs
+@* @using ShopApplication.PL.Components *@
+@model SalesOrderUpsertVm
+
+@{
+    var isEdit = !string.IsNullOrEmpty(Model.Order.OrderNbr) && Model.OrderLines.Count > 0;
+    ViewBag.Title = isEdit ? "Edit Order" : "Create Order";
+
+    // var items = ViewBag.Items as IReadOnlyList<ItemDto> ?? new List<ItemDto>();
+    var items = ViewBag.Items as List<ItemDto>
+    ?? (ViewBag.Items as IEnumerable<ItemDto>)?.ToList()
+    ?? new List<ItemDto>();
+
+    var customers = ViewBag.Customers as List<CustomerDto>
+    ?? (ViewBag.Customers as IEnumerable<CustomerDto>)?.ToList()
+    ?? new List<CustomerDto>();
+}
+
+<h2>@ViewBag.Title</h2>
+
+<form asp-controller="SalesOrder" asp-action="Upsert" method="post" id="orderForm">
+    @Html.AntiForgeryToken()
+
+    <component type="typeof(ShopApplication.PL.Components.SalesOrderUpsertEditor)"
+               render-mode="Server"
+               param-Vm="Model"
+               param-Customers="customers"
+               param-Items="items" />
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-controller="SalesOrder" asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

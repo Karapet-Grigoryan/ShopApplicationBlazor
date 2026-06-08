@@ -1,0 +1,96 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model IReadOnlyList<SalesOrderDto>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Order Nbr</th>
+            <th>Customer Code</th>
+            <th>Order Date</th>
+            <th>Total Amount</th>
+            <th>Address</th>
+            <th>Order Status</th>
+            <th>Payment Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="5" class="text-center text-muted">No orders found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.OrderNbr</td>
+                    <td>@order.CustomerCode</td>
+                    <td>@order.OrderDate</td>
+                    <td>@((order.Subtotal + order.TaxTotal).ToString("C"))</td>
+                    <td>@order.Address</td>
+                    <td>
+                        @switch (order.OrderStatus)
+                        {
+                            case OrderStatus.Delivered:
+                                <span class="badge bg-success">Delivered</span>
+                                break;
+
+                            case OrderStatus.Pending:
+                                <span class="badge bg-primary">Pending</span>
+                                break;
+
+                            case OrderStatus.Shipped:
+                                <span class="badge bg-warning text-dark">Shipped</span>
+                                break;
+                        }
+                    </td>
+                    <td>
+                        @switch (order.PaymentStatus)
+                        {
+                            case PaymentStatus.Unpaid:
+                                <span class="badge text-danger bg-danger-subtle border border-danger-subtle">Unpaid</span>
+                                break;
+
+                            case PaymentStatus.Paid:
+                                <span class="badge text-success bg-success-subtle border border-success-subtle">Paid</span>
+                                break;
+
+                            case PaymentStatus.Failed:
+                                <span class="badge text-warning bg-warning-subtle border border-warning-subtle">Failed</span>
+                                break;
+
+                            case PaymentStatus.Refunded:
+                                <span class="badge text-warning bg-light-subtle border border-success-subtle">Refunded</span>
+                                break;
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-orderNbr="@order.OrderNbr"
+                           class="btn btn-sm btn-info">Details</a>
+
+                        <a asp-controller="SalesOrder"
+                           asp-action="Upsert"
+                           asp-route-orderNbr="@order.OrderNbr"
+                           class="btn btn-sm btn-warning">Edit</a>
+
+                        <form asp-controller="SalesOrder"
+                              asp-action="Delete"
+                              method="post"
+                              style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderNbr" value="@order.OrderNbr" />
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this order?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

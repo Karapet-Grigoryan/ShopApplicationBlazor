@@ -1,0 +1,90 @@
+﻿@using ShopApplication.BLL.DTOs
+@using ShopApplication.BLL.Enums
+@model ItemDto
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Create Item";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Create Item</h1>
+</div>
+
+<hr />
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+   @*  <div asp-validation-summary="All" class="text-danger"></div> *@
+
+    <div class="mb-3">
+        <label asp-for="ItemCode" class="form-label"></label>
+        <input asp-for="ItemCode" class="form-control"/>
+        <span asp-validation-for="ItemCode" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <input asp-for="Description" class="form-control" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ItemType" class="form-label"></label>
+        <input asp-for="ItemType" type="hidden" id="ItemTypeHidden"/>
+        <select id="ItemType" class="form-select" asp-items="ViewBag.ItemTypes">
+            <option value="">-- Select Item Type --</option>
+        </select>
+
+@*         <select 
+            asp-for="ItemType" asp-items="ViewBag.ItemTypes"class="form-select">
+           <option value="">-- Select Item Type --</option>
+        </select> *@
+        <span asp-validation-for="ItemType" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cost" class="form-label"></label>
+        <input asp-for="Cost" class="form-control" type="number" step="0.0001" />
+        <span asp-validation-for="Cost" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" type="number" step="0.0001" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Quantity" class="form-label"></label>
+        <input asp-for="Quantity" class="form-control" type="number" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-check">
+            <input asp-for="Taxable" type="hidden" id="TaxableHidden" value="false" />
+            <input id="Taxable" class="form-check-input" type="checkbox" />
+            <label asp-for="Taxable" class="form-check-label">Taxable</label>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/item/create.js"></script>
+
+    <script>
+        initItem(
+            {
+                getItemByCodeUrl: '@Url.Action("GetItemByCode", "Item")'
+            }
+        );
+    </script>
+}
